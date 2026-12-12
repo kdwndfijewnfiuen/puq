@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>v4.179.0 Mod Menu</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;background:transparent;overflow:hidden}
+body{font-family:-apple-system,"Helvetica Neue","Hiragino Sans",sans-serif;display:flex;align-items:flex-start;justify-content:flex-start}
+.menu-window{
+  width:300px;
+  background:#1c1c1e;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 0 0 0.5px rgba(255,255,255,0.1);
+  display:flex;
+  flex-direction:column;
+}
+.title-bar{
+  background:#2c2c2e;
+  padding:6px 12px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-bottom:0.5px solid rgba(255,255,255,0.1);
+  flex-shrink:0;
+}
+.close-btn{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.close-btn:active{background:rgba(255,255,255,0.2)}
+.title-text{flex:1;text-align:center;font-size:13px;font-weight:500;color:rgba(255,255,255,0.5)}
+.seg-wrap{padding:10px 12px 8px;background:#1c1c1e;flex-shrink:0}
+.seg{display:flex;background:#3a3a3c;border-radius:12px;padding:2px}
+.seg-item{flex:1;text-align:center;font-size:12px;font-weight:500;color:rgba(255,255,255,0.5);padding:5px 2px;border-radius:10px;cursor:pointer}
+.seg-item.active{background:#636366;color:rgba(255,255,255,0.95)}
+.tab-pages-wrap{
+  height:268px;
+  overflow:hidden;
+  background:#1c1c1e;
+  border-bottom-left-radius:20px;
+  border-bottom-right-radius:20px;
+}
+.tab-page{
+  display:none;
+  height:268px;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  background:#1c1c1e;
+}
+.tab-page.active{display:block}
+.group{padding:10px 12px 12px}
+.group-label{font-size:11px;color:#8e8e93;text-transform:uppercase;letter-spacing:0.4px;padding:0 4px 6px}
+.group-body{
+  background:#2c2c2e;
+  border-radius:16px;
+  overflow:hidden;
+  border:0.5px solid rgba(255,255,255,0.08);
+}
+.cell{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px 8px 10px;position:relative}
+.cell:not(:last-child)::after{content:'';position:absolute;bottom:0;left:16px;right:0;height:0.5px;background:rgba(255,255,255,0.07)}
+.cell-label{flex:1;font-size:15px;color:rgba(255,255,255,0.9);min-width:0}
+.ios-toggle{
+  width:48px;height:29px;border-radius:999px;position:relative;cursor:pointer;flex-shrink:0;
+  background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.055) 48%,rgba(0,0,0,.20));
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.24),inset 0 -1px 2px rgba(0,0,0,.24),0 2px 8px rgba(0,0,0,.18);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+  transition:background .28s,border-color .28s,box-shadow .28s,filter .28s;
+  overflow:hidden;
+}
+.ios-toggle::before{
+  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(155deg,rgba(255,255,255,.22),transparent 42%,rgba(255,255,255,.035));
+  opacity:.9;
+}
+.ios-toggle.on{
+  background:linear-gradient(145deg,rgba(72,235,151,.78),rgba(25,190,111,.55) 55%,rgba(13,125,76,.58));
+  border-color:rgba(177,255,215,.62);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.42),inset 0 -1px 2px rgba(0,70,38,.22),0 0 12px rgba(48,209,120,.20);
+}
+.ios-toggle-knob{
+  position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(238,246,255,.78));
+  border:1px solid rgba(255,255,255,.82);
+  box-shadow:0 2px 5px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(100,110,125,.12);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s;
+}
+.ios-toggle.on .ios-toggle-knob{transform:translateX(19px);box-shadow:0 2px 6px rgba(0,60,35,.25),inset 0 1px 1px rgba(255,255,255,.98)}
+.ios-toggle:active .ios-toggle-knob{box-shadow:0 1px 3px rgba(0,0,0,.25),inset 0 1px 1px rgba(255,255,255,.95)}
+.stepper{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.step-btn{width:30px;height:30px;border-radius:8px;border:0;background:#3a3a3c;color:#fff;font-size:18px;line-height:1;font-weight:600}
+.step-btn:active{background:#48484a}
+.step-val{min-width:52px;text-align:center;font-size:14px;color:rgba(255,255,255,0.9)}
+.step-input{
+  width:56px;height:30px;border-radius:10px;border:0.5px solid rgba(255,255,255,0.12);
+  background:#3a3a3c;color:#fff;font-size:13px;text-align:center;
+  -webkit-user-select:text;user-select:text;
+}
+.step-input:focus{outline:none;border-color:#0a84ff}
+.type-row{display:flex;gap:6px;flex-wrap:wrap;padding:4px 12px 12px}
+.type-btn{flex:1;min-width:40px;padding:8px 0;border:0;border-radius:8px;background:#3a3a3c;color:rgba(255,255,255,0.8);font-size:13px}
+.type-btn.on{background:#0a84ff;color:#fff}
+.cell-value{font-size:13px;color:#8e8e93;text-align:right;max-width:55%}
+
+</style>
+</head>
+<body>
+<div class="menu-window" id="win">
+  <div class="title-bar">
+    <div class="close-btn"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11" stroke="rgba(255,255,255,0.6)" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></div>
+    <div class="title-text">v4.179.0 — PuniPuni</div>
+    <div style="width:28px"></div>
+  </div>
+  <div class="seg-wrap">
+    <div class="seg">
+      <div class="seg-item active">I</div>
+      <div class="seg-item">II</div>
+      <div class="seg-item">III</div>
+      <div class="seg-item">IV</div>
+      <div class="seg-item">Info</div>
+    </div>
+  </div>
+  <div class="tab-pages-wrap">
+    <!-- Page I: 倍速・遅延・ダメージ (±) -->
+    <div class="tab-page active" id="tab-cheat1">
+      <div class="group">
+        <div class="group-label">Speed / Delay / Damage</div>
+        <div class="group-body">
+          <div class="cell">
+            <div class="cell-label">倍速</div>
+            <div class="stepper">
+              <button type="button" class="step-btn">‹</button>
+              <input class="step-input" id="speedInput" type="number" inputmode="numeric" min="1" max="5" value="2" onchange="onSpeedTyped()">
+              <button type="button" class="step-btn">›</button>
+            </div>
+            <div class="ios-toggle off" id="changeSpeed"><div class="ios-toggle-knob"></div></div>
+          </div>
+          <div class="cell">
+            <div class="cell-label">遅延</div>
+            <div class="stepper">
+              <button type="button" class="step-btn">‹</button>
+              <input class="step-input" id="delayInput" type="number" inputmode="numeric" min="5" max="55" step="5" value="20" placeholder="5,10,20..." onchange="onDelayTyped()">
+              <button type="button" class="step-btn">›</button>
+            </div>
+            <div class="ios-toggle off" id="changeFall"><div class="ios-toggle-knob"></div></div>
+          </div>
+          <div class="cell">
+            <div class="cell-label">ダメージ</div>
+            <div class="stepper">
+              <button type="button" class="step-btn">‹</button>
+              <input class="step-input" id="damageInput" type="text" inputmode="numeric" value="2000万" onchange="onDamageTyped()">
+              <button type="button" class="step-btn">›</button>
+            </div>
+            <div class="ios-toggle off" id="changeDamage"><div class="ios-toggle-knob"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page II -->
+    <div class="tab-page" id="tab-cheat2">
+      <div class="group">
+        <div class="group-label">Battle</div>
+        <div class="group-body">
+          <div class="cell"><div class="cell-label">ワンパン</div><div class="ios-toggle off" id="changeHP"><div class="ios-toggle-knob"></div></div></div>
+          <div class="cell"><div class="cell-label">無敵</div><div class="ios-toggle off" id="changeInvincible"><div class="ios-toggle-knob"></div></div></div>
+          <div class="cell"><div class="cell-label">即技</div><div class="ios-toggle off" id="changeSkill"><div class="ios-toggle-knob"></div></div></div>
+          <div class="cell"><div class="cell-label">即フィーバー</div><div class="ios-toggle off" id="changeFever"><div class="ios-toggle-knob"></div></div></div>
+          <div class="cell"><div class="cell-label">ボーナス玉</div><div class="ios-toggle off" id="changeBonus"><div class="ios-toggle-knob"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page III -->
+    <div class="tab-page" id="tab-cheat3">
+      <div class="group">
+        <div class="group-label">Puni</div>
+        <div class="group-body">
+          <div class="cell"><div class="cell-label">全部同じぷに</div><div class="ios-toggle off" id="changeSameColor"><div class="ios-toggle-knob"></div></div></div>
+          <div class="type-row" id="typeSlots">
+            <button type="button" class="type-btn on">1</button>
+            <button type="button" class="type-btn">2</button>
+            <button type="button" class="type-btn">3</button>
+            <button type="button" class="type-btn">4</button>
+            <button type="button" class="type-btn">5</button>
+          </div>
+          <div class="cell"><div class="cell-label">でかぷに</div><div class="ios-toggle off" id="changeBigPuni"><div class="ios-toggle-knob"></div></div></div>
+          <div class="cell"><div class="cell-label">妖怪ドロップ無効</div><div class="ios-toggle off" id="changeNoDrop"><div class="ios-toggle-knob"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page IV -->
+    <div class="tab-page" id="tab-cheat4">
+      <div class="group">
+        <div class="group-label">Other</div>
+        <div class="group-body">
+          <div class="cell"><div class="cell-label">ステージ直線</div><div class="ios-toggle off" id="changeStraight"><div class="ios-toggle-knob"></div></div></div>
+          <div class="cell"><div class="cell-label">リザルトスキップ</div><div class="ios-toggle off" id="changeResultSkip"><div class="ios-toggle-knob"></div></div></div>
+          <div class="cell"><div class="cell-label">レベルアップ画面スキップ</div><div class="ios-toggle off" id="changeLevelUpSkip"><div class="ios-toggle-knob"></div></div></div>
+          <div class="cell"><div class="cell-label">クリアタイム約10秒</div><div class="ios-toggle off" id="changeClearTime10"><div class="ios-toggle-knob"></div></div></div>
+          <div class="cell"><div class="cell-label">機能保存</div><div class="ios-toggle off" id="changeSave"><div class="ios-toggle-knob"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-page" id="tab-info">
+      <div class="group">
+        <div class="group-label">Info</div>
+        <div class="group-body">
+          <div class="cell"><div class="cell-label">バージョン</div><div class="cell-value">4.179.0</div></div>
+          <div class="cell"><div class="cell-label">アプリ</div><div class="cell-value">妖怪ウォッチぷにぷに</div></div>
+          <div class="cell"><div class="cell-label">作成者</div><div class="cell-value">るあ</div></div>
+          <div class="cell" id="discord-cell" style="cursor:pointer">
+            <div class="cell-label">Discord</div>
+            <div class="cell-value">discord.gg/xpefuumjz6</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const sendFeature = (feature, enabled) => {
+    const message = { action: "setFeature", feature, enabled };
+    if (window.webkit?.messageHandlers?.ywp) {
+      window.webkit.messageHandlers.ywp.postMessage(message);
+    }
+  };
+
+  document.querySelectorAll(".ios-toggle").forEach((toggle) => {
+    toggle.addEventListener("click", () => {
+      toggle.classList.toggle("on");
+      toggle.classList.toggle("off");
+      const feature = toggle.id || toggle.dataset.feature;
+      if (feature) sendFeature(feature, toggle.classList.contains("on"));
+    });
+  });
+})();
+</script>
+</body>
+</html>
