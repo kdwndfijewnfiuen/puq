@@ -1,0 +1,8 @@
+Package: com.example.ywpmod
+Name: YWPMod
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Modular WebKit menu scaffold
+Maintainer: Example
+Author: Example
+Section: Tweaks
