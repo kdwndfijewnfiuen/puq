@@ -1,6 +1,6 @@
-Package: com.Level5.YWP
+Package: com.level5.ywpmod
 Name: YWPMod
-Version: 4.179.0
+Version: 1.0.0
 Architecture: iphoneos-arm
 Description: YWPMod tweak
 Maintainer: Developer
